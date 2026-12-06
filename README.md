@@ -172,4 +172,4 @@ LLDP is disabled by default on Cisco. It is enabled with `lldp run` on all devic
 
 **[Urbain Temezeu]**
 Network Technician | Cisco NetAcad Network Technician Career Path | Preparing CCNA
-[LinkedIn](https://linkedin.com/in/ton-lien)
+[LinkedIn](https://linkedin.com/in/urbain-tegoumtsop-6a8352375)

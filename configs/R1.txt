@@ -1,0 +1,187 @@
+Building configuration...
+
+Current configuration : 3588 bytes
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname R1
+!
+!
+!
+enable secret 5 <REDACTED>
+!
+!
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.20.1 192.168.20.10
+ip dhcp excluded-address 192.168.30.1 192.168.30.10
+ip dhcp excluded-address 192.168.99.1 192.168.99.10
+ip dhcp excluded-address 192.168.40.1 192.168.40.10
+ip dhcp excluded-address 192.168.50.1 192.168.50.10
+!
+ip dhcp pool POOL1
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.30.2
+ip dhcp pool POOL2
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.30.2
+ip dhcp pool branche_1
+ network 192.168.40.0 255.255.255.0
+ default-router 192.168.40.1
+ dns-server 192.168.30.2
+ip dhcp pool branche_2
+ network 192.168.50.0 255.255.255.0
+ default-router 192.168.50.1
+ dns-server 192.168.30.2
+!
+!
+aaa new-model
+!
+aaa authentication login default local 
+!
+!
+!
+!
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+!
+!
+username ciscoAdmin secret 5 <REDACTED>
+!
+!
+license udi pid CISCO2911/K9 sn FTX1524R773-
+!
+!
+!
+lldp run
+!
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+ip domain-name pme.local
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0
+ description Link to R2
+ ip address 10.0.0.1 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1.10
+ description Admin Interface
+ encapsulation dot1Q 10
+ ip address 192.168.10.2 255.255.255.0
+ standby version 2
+ standby 10 ip 192.168.10.1
+ standby 10 priority 110
+ standby 10 preempt
+!
+interface GigabitEthernet0/1.20
+ description Sellers Interface
+ encapsulation dot1Q 20
+ ip address 192.168.20.2 255.255.255.0
+ ip access-group 100 in
+ standby version 2
+ standby 20 ip 192.168.20.1
+ standby 20 priority 110
+ standby 20 preempt
+!
+interface GigabitEthernet0/1.30
+ description Server Interface
+ encapsulation dot1Q 30
+ ip address 192.168.30.2 255.255.255.0
+ standby version 2
+ standby 30 ip 192.168.30.1
+ standby 30 priority 110
+ standby 30 preempt
+!
+interface GigabitEthernet0/1.99
+ description Management Interface
+ encapsulation dot1Q 99
+ ip address 192.168.99.252 255.255.255.0
+ standby version 2
+ standby 99 ip 192.168.99.1
+ standby 99 priority 110
+ standby 99 preempt
+!
+interface GigabitEthernet0/2
+ description Link to R3
+ ip address 10.0.0.9 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 1.1.1.1
+ log-adjacency-changes
+ passive-interface GigabitEthernet0/1.10
+ passive-interface GigabitEthernet0/1.20
+ passive-interface GigabitEthernet0/1.30
+ passive-interface GigabitEthernet0/1.99
+ network 192.168.10.0 0.0.0.255 area 0
+ network 192.168.20.0 0.0.0.255 area 0
+ network 192.168.30.0 0.0.0.255 area 0
+ network 192.168.99.0 0.0.0.255 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+ network 10.0.0.8 0.0.0.3 area 0
+!
+ip classless
+!
+ip flow-export version 9
+!
+!
+access-list 10 permit 192.168.10.0 0.0.0.255
+access-list 100 permit icmp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 echo-reply
+access-list 100 deny ip 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255
+access-list 100 permit ip any any
+!
+banner motd ^C Authorized access only. Unauthorized access is prohibited. ^C
+!
+!
+!
+!
+line con 0
+ exec-timeout 0 0
+ login authentication default
+!
+line aux 0
+!
+line vty 0 4
+ access-class 10 in
+ login authentication default
+ transport input ssh
+line vty 5 15
+ access-class 10 in
+ login authentication default
+ transport input ssh
+!
+!
+!
+end

@@ -160,9 +160,6 @@ LLDP is disabled by default on Cisco. It is enabled with `lldp run` on all devic
 
 ## Future Improvements
 
-- DHCP redundancy (second DHCP server on R5)
-- HSRP interface tracking (R1 gives the Active role if its WAN link fails)
-- Disable CDP/LLDP on PC ports
 - Project 5: NTP, Syslog, SNMP and QoS
 
 ## Previous Projects
